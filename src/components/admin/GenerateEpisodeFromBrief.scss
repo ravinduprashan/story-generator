@@ -1,0 +1,49 @@
+.generate-episode-from-brief {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__description {
+    margin: 0 0 8px;
+    color: #4b5563;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  &__textarea {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #111827;
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: #9ca3af;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}
