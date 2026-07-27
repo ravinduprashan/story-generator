@@ -4,6 +4,11 @@ import { NextResponse } from 'next/server'
 import { draftEpisodeFromBrief } from '@/services/episode/draftFromBrief'
 import { getPayloadCMS } from '@/services/cms/payload'
 
+/** AI draft generation can exceed the default serverless timeout. */
+export const maxDuration = 300
+
+export const dynamic = 'force-dynamic'
+
 export async function POST(request: Request) {
   const payload = await getPayloadCMS()
   const hdrs = await headers()
