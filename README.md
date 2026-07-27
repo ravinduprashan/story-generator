@@ -84,20 +84,38 @@ src/
 - Create a **Story**: title, URL **slug**, genre, character rows (name + description), **world rules**, and optionally enable **Pause automatic episode generation**.
 - **Episodes** appear after generation (or add manually). Each has episode number, summary (fed back into the next prompt), full text, optional teaser, and created date.
 
-### Automatic scheduling (`node-cron`)
+### Automatic scheduling
+
+**Vercel (recommended for hosted deployments)**
+
+Serverless functions cannot run `node-cron` in the background. This project includes a [Vercel Cron Job](https://vercel.com/docs/cron-jobs) in `vercel.json` that calls `GET /api/run-scheduler` daily at 08:00 UTC.
+
+1. Deploy to Vercel (the cron is registered automatically from `vercel.json`).
+2. In the Vercel project **Environment Variables**, set `CRON_SECRET` to a random string (16+ characters). Vercel sends this as `Authorization: Bearer <CRON_SECRET>` on each cron invocation.
+3. Optionally set `SCHEDULER_SECRET` as well if you want to trigger the same endpoints manually with `x-scheduler-secret`.
+4. View or manually run the job under **Project → Cron Jobs** in the Vercel dashboard.
+
+To change the schedule, edit the `schedule` field in `vercel.json` (cron expression, UTC) and redeploy.
+
+**Self-hosted / long-running Node (`node-cron`)**
 
 - Set `ENABLE_CRON=true` in `.env` for **development** tests.
-- In **production**, cron runs daily unless `ENABLE_CRON=false`.
+- On a persistent Node server, cron runs daily unless `ENABLE_CRON=false`.
 - Default schedule: `CRON_SCHEDULE=0 8 * * *` (08:00 server time). Override as needed.
 
 ### HTTP triggers
 
-Both endpoints accept optional protection via `SCHEDULER_SECRET`: send header `x-scheduler-secret` matching your `.env` value. If `SCHEDULER_SECRET` is unset, routes stay open (fine for local dev only).
+Both endpoints accept optional protection:
+
+- **Vercel Cron / manual with cron secret:** `Authorization: Bearer <CRON_SECRET>` (set `CRON_SECRET` in env).
+- **Manual curl:** header `x-scheduler-secret` matching `SCHEDULER_SECRET`.
+
+If neither secret is set, routes stay open (fine for local dev only).
 
 | Endpoint | Method | Body | Behavior |
 |----------|--------|------|----------|
 | `/api/generate-episode` | POST | `{ "storyId": "<id>" }` optional | Generates **one** next episode; if `storyId` omitted, uses first alphabetically among non-paused stories. |
-| `/api/run-scheduler` | POST | — | Runs the same loop as the cron job for **all** non-paused stories. |
+| `/api/run-scheduler` | GET or POST | — | Runs the same loop as the cron job for **all** non-paused stories. Vercel Cron uses GET. |
 
 Example:
 

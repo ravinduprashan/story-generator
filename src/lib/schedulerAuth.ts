@@ -1,13 +1,29 @@
 import { NextResponse } from 'next/server'
 
-export function assertSchedulerRequest(request: Request): NextResponse | null {
-  const secret = process.env.SCHEDULER_SECRET
-  if (!secret) return null
+function hasValidCronAuth(request: Request): boolean {
+  const cronSecret = process.env.CRON_SECRET
+  if (!cronSecret) return false
 
-  const header = request.headers.get('x-scheduler-secret')
-  if (header !== secret) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const authHeader = request.headers.get('authorization')
+  return authHeader === `Bearer ${cronSecret}`
+}
+
+function hasValidSchedulerSecret(request: Request): boolean {
+  const secret = process.env.SCHEDULER_SECRET
+  if (!secret) return false
+
+  return request.headers.get('x-scheduler-secret') === secret
+}
+
+export function assertSchedulerRequest(request: Request): NextResponse | null {
+  const cronSecret = process.env.CRON_SECRET
+  const schedulerSecret = process.env.SCHEDULER_SECRET
+
+  if (!cronSecret && !schedulerSecret) return null
+
+  if (hasValidCronAuth(request) || hasValidSchedulerSecret(request)) {
+    return null
   }
 
-  return null
+  return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 }
